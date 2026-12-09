@@ -145,7 +145,10 @@ export function resource<T>(fetcher: () => Promise<T>, opts: ResourceOptions<T>)
   // A load that failed before the connection was trusted (the code entry
   // gate) would otherwise stay failed until the user retries.
   $effect(() => {
-    if (connection.state.status === 'connected' && untrack(() => error !== null && isActive())) {
+    if (
+      connection.state.status === 'connected' &&
+      untrack(() => error !== null && isActive() && (!opts.when || opts.when()))
+    ) {
       untrack(() => void refresh());
     }
   });
